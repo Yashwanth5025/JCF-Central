@@ -33,6 +33,7 @@
     "client/**/*",
     "server/**/*",
     "shared/**/*",
+    "api/**/*",
     "drizzle/**/*",
     "scripts/**/*.ts",
     "drizzle.config.ts",

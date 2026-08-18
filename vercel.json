@@ -4,6 +4,10 @@
   "outputDirectory": "dist/spa",
   "rewrites": [
     {
+      "source": "/api/(.*)",
+      "destination": "/api"
+    },
+    {
       "source": "/((?!api|assets|favicon.ico).*)",
       "destination": "/index.html"
     }

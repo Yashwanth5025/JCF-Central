@@ -1,18 +1,22 @@
 import { createClient } from '@supabase/supabase-js';
 
-const supabaseUrl = process.env.VITE_SUPABASE_URL;
-const supabaseKey = process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
-const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const supabaseUrl = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
+const supabaseKey = process.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY || process.env.SUPABASE_KEY;
+const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_KEY || supabaseKey;
 
 let supabase: any = null;
 let supabaseAdmin: any = null;
 
-if (supabaseUrl && supabaseKey && supabaseServiceRoleKey) {
-  // Public client for client-side operations (respects RLS)
-  supabase = createClient(supabaseUrl, supabaseKey);
+if (supabaseUrl && (supabaseKey || supabaseServiceRoleKey)) {
+  const clientKey = (supabaseKey || supabaseServiceRoleKey)!;
+  supabase = createClient(supabaseUrl, clientKey, {
+    auth: { persistSession: false },
+  });
 
-  // Service role client for server-side operations (bypasses RLS)
-  supabaseAdmin = createClient(supabaseUrl, supabaseServiceRoleKey);
+  const adminKey = (supabaseServiceRoleKey || clientKey)!;
+  supabaseAdmin = createClient(supabaseUrl, adminKey, {
+    auth: { persistSession: false },
+  });
 }
 
 export { supabase, supabaseAdmin };

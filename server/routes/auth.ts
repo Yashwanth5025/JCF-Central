@@ -69,8 +69,10 @@ export const handleLogin: RequestHandler = async (req, res) => {
     if (data.user) {
       console.log('Auth successful for user:', data.user.id);
 
-      // Use service role client to bypass RLS when reading/writing user profiles
-      let { data: profileData, error: profileError } = await supabaseAdmin
+      const dbClient = supabaseAdmin || supabase;
+
+      // Use service role or standard client when reading/writing user profiles
+      let { data: profileData, error: profileError } = await dbClient
         .from('users')
         .select('id, name, email, department:dept_id(slug, label), role:role_id(slug, label)')
         .eq('id', data.user.id)
@@ -83,7 +85,7 @@ export const handleLogin: RequestHandler = async (req, res) => {
         let roleId = null;
 
         // Try to get default department (tech)
-        const { data: defaultDept } = await supabaseAdmin
+        const { data: defaultDept } = await dbClient
           .from('departments')
           .select('id')
           .eq('slug', 'tech')
@@ -93,7 +95,7 @@ export const handleLogin: RequestHandler = async (req, res) => {
           deptId = defaultDept.id;
         } else {
           // Fallback: get the first available department
-          const { data: firstDept } = await supabaseAdmin
+          const { data: firstDept } = await dbClient
             .from('departments')
             .select('id')
             .limit(1)
@@ -102,7 +104,7 @@ export const handleLogin: RequestHandler = async (req, res) => {
         }
 
         // Try to get default role (member)
-        const { data: defaultRole } = await supabaseAdmin
+        const { data: defaultRole } = await dbClient
           .from('roles')
           .select('id')
           .eq('slug', 'member')
@@ -112,7 +114,7 @@ export const handleLogin: RequestHandler = async (req, res) => {
           roleId = defaultRole.id;
         } else {
           // Fallback: get the first available role
-          const { data: firstRole } = await supabaseAdmin
+          const { data: firstRole } = await dbClient
             .from('roles')
             .select('id')
             .limit(1)
@@ -134,7 +136,7 @@ export const handleLogin: RequestHandler = async (req, res) => {
         if (deptId) profilePayload.dept_id = deptId;
         if (roleId) profilePayload.role_id = roleId;
 
-        const { data: newProfile, error: insertError } = await supabaseAdmin
+        const { data: newProfile, error: insertError } = await dbClient
           .from('users')
           .insert([profilePayload])
           .select('id, name, email, department:dept_id(slug, label), role:role_id(slug, label)')
@@ -142,37 +144,37 @@ export const handleLogin: RequestHandler = async (req, res) => {
 
         if (insertError) {
           console.error('Profile creation error:', insertError);
-          res.status(500).json({
-            error: 'Failed to create user profile. ' + insertError.message,
-            userId: data.user.id
-          });
-          return;
+          // Don't block login if profile insertion fails (e.g. table permissions or missing relation)
+          profileData = profilePayload;
+        } else {
+          profileData = newProfile;
         }
-
-        profileData = newProfile;
       }
 
-      const [firstName, ...lastNameParts] = profileData.name.split(' ');
-      const deptSlug = (profileData.department as any)?.slug || 'tech';
-      const roleSlug = (profileData.role as any)?.slug || 'member';
+      const rawName = profileData?.name || data.user.email?.split('@')[0] || 'User';
+      const [firstName, ...lastNameParts] = String(rawName).split(' ');
+      const deptSlug = (profileData?.department as any)?.slug || 'tech';
+      const roleSlug = (profileData?.role as any)?.slug || 'member';
 
       const user: Record<string, string> = {
-        id: profileData.id,
-        email: profileData.email,
+        id: profileData?.id || data.user.id,
+        email: profileData?.email || data.user.email || email,
         firstName: firstName,
         lastName: lastNameParts.join(' ') || '',
-        department: deptSlug.replace(/_/g, '-'),
-        role: roleSlug.replace(/_/g, '-'),
+        department: String(deptSlug).replace(/_/g, '-'),
+        role: String(roleSlug).replace(/_/g, '-'),
       };
 
       // --- Carcinome intern detection ---
       // If a Carcinome Assignee entry has a matching gmail, override role to carcinome_intern and department to carcinome.
       try {
-        const intern = await findInternByEmail(profileData.email);
-        if (intern) {
-          user.role = 'carcinome_intern';
-          user.department = 'carcinome';
-          user.internName = intern.name;
+        if (user.email) {
+          const intern = await findInternByEmail(user.email);
+          if (intern) {
+            user.role = 'carcinome_intern';
+            user.department = 'carcinome';
+            user.internName = intern.name;
+          }
         }
       } catch (err) {
         console.warn('[Login Intern Check Error]:', err);

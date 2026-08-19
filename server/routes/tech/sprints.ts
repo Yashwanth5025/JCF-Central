@@ -1,4 +1,4 @@
-import { Router, type IRouter } from "express";
+import { Router } from "express";
 import { sbSelect, sbInsert, sbUpdate, sbDelete, toCamel, toSnake } from "./supabase";
 import { getProjectAccess, hasAtLeast } from "./lib/permissions";
 import {
@@ -13,7 +13,7 @@ import {
   CompleteSprintParams,
 } from "./api-zod";
 
-const router: IRouter = Router();
+const router = Router();
 
 router.get("/projects/:projectId/sprints", async (req, res): Promise<void> => {
   const raw = Array.isArray(req.params.projectId) ? req.params.projectId[0] : req.params.projectId;

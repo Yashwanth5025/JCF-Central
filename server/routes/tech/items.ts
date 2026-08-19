@@ -1,4 +1,4 @@
-import { Router, type IRouter } from "express";
+import { Router } from "express";
 import { sbSelect, sbInsert, sbUpdate, sbDelete, toCamel, toSnake } from "./supabase";
 import { getProjectAccess, hasAtLeast } from "./lib/permissions";
 import {
@@ -14,7 +14,7 @@ import {
 import { normalizeItemFormPayload } from "./lib/normalizers";
 import { PARENT_TYPE_CONSTRAINTS } from "../../../shared/tech-constants";
 
-const router: IRouter = Router();
+const router = Router();
 
 
 

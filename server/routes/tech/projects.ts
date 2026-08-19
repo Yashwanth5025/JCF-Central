@@ -1,4 +1,4 @@
-import { Router, type IRouter } from "express";
+import { Router } from "express";
 import { sbSelect, sbInsert, sbUpdate, sbDelete, toCamel, toSnake } from "./supabase";
 import { isCeoOffice, isElevatedRole, isMemberRole } from "./middlewares/auth";
 import { getProjectAccess, hasAtLeast } from "./lib/permissions";
@@ -13,7 +13,7 @@ import {
 } from "./api-zod";
 import { normalizeProjectStatus } from "./lib/normalizers";
 
-const router: IRouter = Router();
+const router = Router();
 
 const RANK: Record<"manage" | "editor" | "viewer", number> = { viewer: 1, editor: 2, manage: 3 };
 

@@ -1,4 +1,4 @@
-import type { Request, Response, NextFunction } from "express";
+import { RequestHandler } from "express";
 import { sbSelect, sbInsert, toCamel } from "../supabase";
 
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL!;
@@ -109,8 +109,8 @@ export async function isElevatedRole(user: Pick<AppUser, "roleId">): Promise<boo
  * auto-provisions) the corresponding row in our `users` table. Department and
  * role start unset and must be assigned manually afterwards.
  */
-export async function requireUser(req: Request, res: Response, next: NextFunction): Promise<void> {
-  const header = req.header("authorization");
+export const requireUser: RequestHandler = async (req, res, next): Promise<void> => {
+  const header = req.header("authorization") || (req.headers.authorization as string | undefined);
   const token = header?.startsWith("Bearer ") ? header.slice(7) : null;
   if (!token) {
     res.status(401).json({ error: "Missing bearer token" });
@@ -145,7 +145,7 @@ export async function requireUser(req: Request, res: Response, next: NextFunctio
   const camel = toCamel(row) as unknown as AppUser;
   req.user = camel;
   next();
-}
+};
 
 let cachedTechDeptId: string | null = null;
 
@@ -165,7 +165,7 @@ export async function isTechDepartment(user: Pick<AppUser, "deptId">): Promise<b
 }
 
 /** Enforces that the authenticated user belongs to either the Tech department or CEO Office. */
-export async function requireTechOrCeo(req: Request, res: Response, next: NextFunction): Promise<void> {
+export const requireTechOrCeo: RequestHandler = async (req, res, next): Promise<void> => {
   const user = req.user;
   if (!user) {
     res.status(401).json({ error: "Unauthorized" });
@@ -183,4 +183,4 @@ export async function requireTechOrCeo(req: Request, res: Response, next: NextFu
   }
 
   next();
-}
+};

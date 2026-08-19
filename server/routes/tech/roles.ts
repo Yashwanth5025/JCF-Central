@@ -1,7 +1,7 @@
-import { Router, type IRouter } from "express";
+import { Router } from "express";
 import { sbSelect, toCamel } from "./supabase";
 
-const router: IRouter = Router();
+const router = Router();
 
 router.get("/roles", async (_req, res): Promise<void> => {
   const rows = await sbSelect("roles", { order: "hierarchy_level.asc" });

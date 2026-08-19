@@ -1,4 +1,4 @@
-import { Router, type IRouter } from "express";
+import { Router } from "express";
 import { sbSelect, sbInsert, sbDelete, toCamel, toSnake } from "./supabase";
 import { isCeoOffice } from "./middlewares/auth";
 import { getProjectAccess, hasAtLeast } from "./lib/permissions";
@@ -9,7 +9,7 @@ import {
   RemoveProjectMemberParams,
 } from "./api-zod";
 
-const router: IRouter = Router();
+const router = Router();
 
 router.get("/projects/:projectId/members", async (req, res): Promise<void> => {
   const raw = Array.isArray(req.params.projectId) ? req.params.projectId[0] : req.params.projectId;

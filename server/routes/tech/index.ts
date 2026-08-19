@@ -1,4 +1,4 @@
-import { Router, type IRouter } from "express";
+import { Router } from "express";
 import healthRouter from "./health";
 import projectsRouter from "./projects";
 import sprintsRouter from "./sprints";
@@ -10,7 +10,7 @@ import rolesRouter from "./roles";
 import usersRouter from "./users";
 import { requireUser, requireTechOrCeo } from "./middlewares/auth";
 
-const router: IRouter = Router();
+const router = Router();
 
 router.use(healthRouter);
 router.use(requireUser);

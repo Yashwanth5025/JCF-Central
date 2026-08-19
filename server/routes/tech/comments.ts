@@ -1,4 +1,4 @@
-import { Router, type IRouter } from "express";
+import { Router } from "express";
 import { sbSelect, sbInsert, sbDelete, toCamel, toSnake } from "./supabase";
 import { getProjectAccess, hasAtLeast } from "./lib/permissions";
 import {
@@ -8,7 +8,7 @@ import {
   DeleteCommentParams,
 } from "./api-zod";
 
-const router: IRouter = Router();
+const router = Router();
 
 async function itemProjectAccess(req: import("express").Request, itemId: number) {
   const items = await sbSelect("work_items", { id: `eq.${itemId}` });

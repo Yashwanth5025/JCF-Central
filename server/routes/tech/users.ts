@@ -1,9 +1,9 @@
-import { Router, type IRouter } from "express";
+import { Router } from "express";
 import { sbSelect, sbUpdate, toCamel, toSnake } from "./supabase";
 import { isCeoOffice } from "./middlewares/auth";
 import { UpdateUserParams, UpdateUserBody } from "./api-zod";
 
-const router: IRouter = Router();
+const router = Router();
 
 router.get("/users/me", async (req, res): Promise<void> => {
   res.json(toCamel(req.user as unknown as Record<string, unknown>));

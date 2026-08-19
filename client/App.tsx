@@ -115,13 +115,7 @@ export default function App() {
 
                 <Route
                   path="/departments/carcinome/*"
-                  element={
-                    <ProtectedRoute>
-                      <DepartmentGuard allowedDepartment="carcinome">
-                        <CarcinomeDashboard />
-                      </DepartmentGuard>
-                    </ProtectedRoute>
-                  }
+                  element={<CarcinomeDashboard />}
                 />
 
                 <Route

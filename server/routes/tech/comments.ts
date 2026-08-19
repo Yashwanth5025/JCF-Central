@@ -10,7 +10,7 @@ import {
 
 const router = Router();
 
-async function itemProjectAccess(req: import("express").Request, itemId: number) {
+async function itemProjectAccess(req: Express.Request, itemId: number) {
   const items = await sbSelect("work_items", { id: `eq.${itemId}` });
   const item = items[0];
   if (!item) return { item: null, access: null } as const;

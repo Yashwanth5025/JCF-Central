@@ -37,7 +37,7 @@ router.post("/projects/:projectId/sprints", async (req, res): Promise<void> => {
   res.status(201).json(toCamel(row));
 });
 
-async function sprintAccess(req: import("express").Request, sprintId: number) {
+async function sprintAccess(req: Express.Request, sprintId: number) {
   const sprints = await sbSelect("sprints", { id: `eq.${sprintId}` });
   const sprint = sprints[0];
   if (!sprint) return { sprint: null, access: null } as const;

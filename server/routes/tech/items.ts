@@ -119,7 +119,7 @@ router.get("/projects/:projectId/backlog", async (req, res): Promise<void> => {
   res.json(rows.map(toCamel));
 });
 
-async function itemAccess(req: import("express").Request, itemId: number) {
+async function itemAccess(req: Express.Request, itemId: number) {
   const items = await sbSelect("work_items", { id: `eq.${itemId}` });
   const item = items[0];
   if (!item) return { item: null, access: null } as const;
